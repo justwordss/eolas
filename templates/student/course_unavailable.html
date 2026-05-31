@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Курс недоступен{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning">
+    Курс «{{ course.title }}» сейчас недоступен для обучающихся.
+</div>
+
+<a href="{{ url_for('student.courses') }}" class="btn btn-outline-secondary">
+    Назад к курсам
+</a>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Добавление вопроса{% endblock %}
+
+{% block content %}
+<h2>Добавление вопроса</h2>
+
+<p class="text-muted">
+    Тест: {{ test.title }}
+</p>
+
+<form method="post" enctype="multipart/form-data" class="mt-3">
+    <div class="mb-3">
+        <label class="form-label">Порядковый номер вопроса</label>
+        <input type="number" name="order_number" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Текст вопроса</label>
+        <textarea name="question_text" class="form-control" rows="4" required></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Изображение к вопросу</label>
+        <input
+            type="file"
+            name="image"
+            class="form-control"
+            accept="image/png,image/jpeg"
+        >
+        <div class="form-text">
+            Можно загрузить PNG, JPG или JPEG. Поле необязательное.
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Тип вопроса</label>
+        <select name="question_type" id="questionType" class="form-select">
+            <option value="choice">Выбор одного или нескольких вариантов</option>
+            <option value="text">Текстовый ответ</option>
+        </select>
+    </div>
+
+    <div id="choiceBlock">
+        <div class="mb-3">
+            <label class="form-label">Количество вариантов ответа</label>
+            <select name="option_count" id="optionCount" class="form-select">
+                <option value="2">2 варианта</option>
+                <option value="3">3 варианта</option>
+                <option value="4" selected>4 варианта</option>
+                <option value="5">5 вариантов</option>
+                <option value="6">6 вариантов</option>
+            </select>
+        </div>
+
+        <h5 class="mt-4">Варианты ответов</h5>
+
+        {% for index in range(1, 7) %}
+            <div class="mb-3 option-item" data-option-index="{{ index }}">
+                <label class="form-label">Вариант {{ index }}</label>
+
+                <input
+                    type="text"
+                    name="option_{{ index }}"
+                    class="form-control"
+                >
+
+                <div class="form-check mt-1">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="correct_options"
+                        value="{{ index }}"
+                        id="correct_{{ index }}"
+                    >
+                    <label class="form-check-label" for="correct_{{ index }}">
+                        Правильный ответ
+                    </label>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div id="textBlock" style="display: none;">
+        <h5 class="mt-4">Текстовый ответ</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Правильный ответ</label>
+            <input
+                type="text"
+                name="correct_text_answer"
+                class="form-control"
+                placeholder="Введите правильный ответ"
+            >
+            <div class="form-text">
+                Ответ будет сравниваться без учёта регистра и лишних пробелов.
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Сохранить вопрос
+    </button>
+
+    <a href="{{ url_for('admin.questions', test_id=test.id) }}" class="btn btn-outline-secondary">
+        Назад
+    </a>
+</form>
+
+<script>
+    const questionType = document.getElementById("questionType");
+    const choiceBlock = document.getElementById("choiceBlock");
+    const textBlock = document.getElementById("textBlock");
+    const optionCount = document.getElementById("optionCount");
+    const optionItems = document.querySelectorAll(".option-item");
+
+    function updateQuestionTypeView() {
+        if (questionType.value === "text") {
+            choiceBlock.style.display = "none";
+            textBlock.style.display = "block";
+        } else {
+            choiceBlock.style.display = "block";
+            textBlock.style.display = "none";
+            updateOptionCountView();
+        }
+    }
+
+    function updateOptionCountView() {
+        const count = parseInt(optionCount.value);
+
+        optionItems.forEach(function (item) {
+            const index = parseInt(item.dataset.optionIndex);
+
+            if (index <= count) {
+                item.style.display = "block";
+            } else {
+                item.style.display = "none";
+
+                const input = item.querySelector("input[type='text']");
+                const checkbox = item.querySelector("input[type='checkbox']");
+
+                input.value = "";
+                checkbox.checked = false;
+            }
+        });
+    }
+
+    questionType.addEventListener("change", updateQuestionTypeView);
+    optionCount.addEventListener("change", updateOptionCountView);
+
+    updateQuestionTypeView();
+</script>
+{% endblock %}

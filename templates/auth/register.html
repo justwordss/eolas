@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center py-3">
+    <div class="card mb-3 p-3" style="max-width: 32rem;">
+        <div class="card-body">
+            <h5 class="card-title fw-bold">Регистрация</h5>
+                <form method="post" class="mt-3">
+                    <div class="mb-3">
+                        <label class="form-label">ФИО</label>
+                        <input
+                            type="text"
+                            name="full_name"
+                            class="form-control"
+                            value="{{ form_data.full_name if form_data else '' }}"
+                            maxlength="50"
+                            required
+                        >
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input
+                            type="email"
+                            name="email"
+                            class="form-control"
+                            value="{{ form_data.email if form_data else '' }}"
+                            maxlength="60"
+                            required
+                        >
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Логин</label>
+                        <input
+                            type="text"
+                            name="login"
+                            class="form-control"
+                            value="{{ form_data.login if form_data else '' }}"
+                            maxlength="20"
+                            required
+                        >
+                        <div class="form-text">
+                            Максимум 20 символов.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <input
+                            type="password"
+                            name="password"
+                            class="form-control"
+                            minlength="6"
+                            required
+                        >
+                        <div class="form-text">
+                            Минимум 6 символов.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Повторите пароль</label>
+                        <input
+                            type="password"
+                            name="password_confirm"
+                            class="form-control"
+                            minlength="6"
+                            required
+                        >
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        Зарегистрироваться
+                    </button>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary">
+                        Уже есть аккаунт
+                    </a>
+                </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if course %}Редактирование курса{% else %}Создание курса{% endif %}
+{% endblock %}
+
+{% block content %}
+<h2>
+    {% if course %}Редактирование курса{% else %}Создание курса{% endif %}
+</h2>
+
+<form method="post" enctype="multipart/form-data" class="mt-3">
+    <div class="mb-3">
+        <label class="form-label">Название курса</label>
+        <input
+            type="text"
+            name="title"
+            class="form-control"
+            value="{{ course.title if course else '' }}"
+            required
+        >
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Описание курса</label>
+        <textarea name="description" class="form-control" rows="4">{{ course.description if course else '' }}</textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Уровень сложности</label>
+        <select name="difficulty_level" class="form-select">
+            {% set level = course.difficulty_level if course else '' %}
+            <option value="">Не указано</option>
+            <option value="Базовый" {% if level == 'Базовый' %}selected{% endif %}>Базовый</option>
+            <option value="Средний" {% if level == 'Средний' %}selected{% endif %}>Средний</option>
+            <option value="Продвинутый" {% if level == 'Продвинутый' %}selected{% endif %}>Продвинутый</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Обложка курса</label>
+
+        {% if course and course.cover_filename %}
+            <div class="mb-2">
+                <img
+                    src="{{ url_for('static', filename='uploads/courses/' ~ course.cover_filename) }}"
+                    alt="Обложка курса"
+                    class="rounded border"
+                    width="128"
+                    height="67"
+                >
+            </div>
+        {% endif %}
+
+        <input
+            type="file"
+            name="cover"
+            class="form-control"
+            accept="image"
+        >
+
+    </div>
+
+    <div class="form-check mb-3">
+        <input
+            class="form-check-input"
+            type="checkbox"
+            name="is_active"
+            id="is_active"
+            {% if not course or course.is_active %}checked{% endif %}
+        >
+        <label class="form-check-label" for="is_active">
+            Курс доступен обучающимся
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Сохранить
+    </button>
+
+    <a href="{{ url_for('admin.courses') }}" class="btn btn-outline-secondary">
+        Назад
+    </a>
+</form>
+{% endblock %}

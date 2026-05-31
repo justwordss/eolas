@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+<h2><b>Личный кабинет</b></h2>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card mb-3">
+    <div class="card-body text-center">
+        {% if current_user.avatar_filename %}
+            <img
+                src="{{ url_for('static', filename='uploads/avatars/' ~ current_user.avatar_filename) }}"
+                alt="Аватар пользователя"
+                class="rounded-circle mb-3"
+                width="128"
+                height="128"
+            >
+        {% else %}
+            <div
+                class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto mb-3"
+                style="width: 128px; height: 128px; font-size: 48px;"
+            >
+                {{ current_user.login[0]|upper }}
+            </div>
+        {% endif %}
+
+        <h5>{{ current_user.full_name }}</h5>
+
+        <p class="text-muted mb-1">
+            @{{ current_user.login }}
+        </p>
+
+        <p class="text-muted mb-3">
+            На сайте с {{ current_user.created_at.strftime('%d.%m.%Y') }}
+        </p>
+
+        <hr>
+
+        <details class="text-start">
+            <summary class="btn btn-sm btn-outline-primary w-100 mb-3">
+                Настройки профиля
+            </summary>
+
+            <form
+                method="post"
+                action="{{ url_for('student.update_profile') }}"
+                enctype="multipart/form-data"
+                class="mt-3"
+            >
+                <div class="mb-3">
+                    <label class="form-label">Имя пользователя</label>
+                    <input
+                        type="text"
+                        name="full_name"
+                        class="form-control form-control-sm"
+                        value="{{ current_user.full_name }}"
+                        maxlength="150"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Аватар</label>
+                    <input
+                        type="file"
+                        name="avatar"
+                        class="form-control form-control-sm"
+                        accept="image/*, .png, .jpg, .jpeg"
+                    >
+
+                    <div class="form-text mt-2">
+                        Максимальный размер файла 10 мбайт. Форматы: JPG, JPEG, PNG.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-sm btn-success w-100">
+                    Сохранить изменения
+                </button>
+            </form>
+        </details>
+    </div>
+</div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">Доступные курсы</h5>
+                <p class="card-text">
+                    Перейдите к списку курсов и начните обучение.
+                </p>
+                <a href="{{ url_for('student.courses') }}" class="btn btn-primary">
+                    Открыть курсы
+                </a>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">Мои курсы</h5>
+                <p class="card-text">
+                    Перейдите к списку начатых вами курсов <br>
+                    Начатых курсов: <b>{{ started_courses_count }}</b>
+                </p>
+                <a href="{{ url_for('student.my_courses') }}" class="btn btn-outline-primary">
+                    Мои курсы
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">Последние результаты</h5>
+
+                {% if results %}
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Тест</th>
+                                <th>Тема</th>
+                                <th>Результат</th>
+                                <th>Уровень</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for result in results %}
+                                <tr>
+                                    <td>{{ result.test.title }}</td>
+                                    <td>{{ result.test.topic.title }}</td>
+                                    <td>{{ result.score_percent }}%</td>
+                                    <td>{{ result.mastery_level }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted">
+                        Вы ещё не проходили тесты.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">Рекомендации</h5>
+
+                {% if recommendations %}
+                    <div class="list-group list-group-flush">
+                        {% for recommendation in recommendations %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <strong>
+                                            Тема: {{ recommendation.test_result.test.topic.title }}
+                                        </strong>
+
+                                        <p class="mb-1 mt-1">
+                                            {{ recommendation.recommendation_text }}
+                                        </p>
+
+                                        {% if recommendation.recommended_test_id %}
+                                            <a
+                                                href="{{ url_for('student.take_test', test_id=recommendation.recommended_test_id) }}"
+                                                class="btn btn-sm btn-outline-primary mt-2"
+                                            >
+                                                Перейти к тесту
+                                            </a>
+                                        {% elif recommendation.recommended_topic_id %}
+                                            <a
+                                                href="{{ url_for('student.topic_detail', topic_id=recommendation.recommended_topic_id) }}"
+                                                class="btn btn-sm btn-outline-primary mt-2"
+                                            >
+                                                Перейти к теме
+                                            </a>
+                                        {% endif %}
+                                    </div>
+
+                                    <form
+                                        method="post"
+                                        action="{{ url_for('student.hide_recommendation', recommendation_id=recommendation.id) }}"
+                                    >
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            Скрыть
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">
+                        Активных рекомендаций нет.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

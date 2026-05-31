@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if test %}Редактирование теста{% else %}Создание теста{% endif %}
+{% endblock %}
+
+{% block content %}
+<h2>
+    {% if test %}Редактирование теста{% else %}Создание теста{% endif %}
+</h2>
+
+<p class="text-muted">Тема: {{ topic.title }}</p>
+
+<form method="post" class="mt-3">
+    <div class="mb-3">
+        <label class="form-label">Название теста</label>
+        <input
+            type="text"
+            name="title"
+            class="form-control"
+            value="{{ test.title if test else '' }}"
+            required
+        >
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Описание теста</label>
+        <textarea name="description" class="form-control" rows="4">{{ test.description if test else '' }}</textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Проходной балл, %</label>
+        <input
+            type="number"
+            name="passing_score"
+            class="form-control"
+            min="0"
+            max="100"
+            value="{{ test.passing_score if test else 60 }}"
+            required
+        >
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Сохранить
+    </button>
+
+    <a href="{{ url_for('admin.tests', topic_id=topic.id) }}" class="btn btn-outline-secondary">
+        Назад
+    </a>
+</form>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if material %}Редактирование материала{% else %}Добавление материала{% endif %}
+{% endblock %}
+
+{% block content %}
+<h2>
+    {% if material %}Редактирование материала{% else %}Добавление материала{% endif %}
+</h2>
+
+<p class="text-muted">Тема: {{ topic.title }}</p>
+
+<div class="row">
+    <div class="col-md-8">
+        <form method="post" class="mt-3">
+            <div class="mb-3">
+                <label class="form-label">Название материала</label>
+                <input
+                    type="text"
+                    name="title"
+                    class="form-control"
+                    value="{{ material.title if material else '' }}"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Содержание материала</label>
+
+                <div class="btn-group btn-group-sm mb-2" role="group">
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[b]', '[/b]')">B</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[i]', '[/i]')">I</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[u]', '[/u]')">U</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[h2]', '[/h2]')">H2</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[h3]', '[/h3]')">H3</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[quote]', '[/quote]')">Quote</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[code]', '[/code]')">Code</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[codef]', '[/codef]')">Codef</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[img]', '[/img]')">Image</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertText('[br]')">BR</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[color=red]', '[/color]')">Red</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[gallery]\n', '\n[/gallery]')">Gallery</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="insertBBCode('[figure=https://site.ru/image.png]', '[/figure]')">Figure</button>
+                </div>
+
+                <textarea
+                    id="contentEditor"
+                    name="content"
+                    class="form-control"
+                    rows="14"
+                    required
+                >{{ material.content if material else '' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Уровень сложности</label>
+                <select name="difficulty_level" class="form-select">
+                    {% set level = material.difficulty_level if material else '' %}
+                    <option value="">Не указано</option>
+                    <option value="Базовый" {% if level == 'Базовый' %}selected{% endif %}>Базовый</option>
+                    <option value="Средний" {% if level == 'Средний' %}selected{% endif %}>Средний</option>
+                    <option value="Продвинутый" {% if level == 'Продвинутый' %}selected{% endif %}>Продвинутый</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Сохранить
+            </button>
+
+            <a href="{{ url_for('admin.materials', topic_id=topic.id) }}" class="btn btn-outline-secondary">
+                Назад
+            </a>
+        </form>
+    </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5>BBCode-подсказка</h5>
+
+                <ul class="small mb-0">
+                    <li><code>[b]текст[/b]</code> — жирный</li>
+                    <li><code>[i]текст[/i]</code> — курсив</li>
+                    <li><code>[u]текст[/u]</code> — подчёркивание</li>
+                    <li><code>[h2]текст[/h2]</code> — заголовок</li>
+                    <li><code>[h3]текст[/h3]</code> — подзаголовок</li>
+                    <li><code>[quote]текст[/quote]</code> — цитата</li>
+                    <li><code>[code]код[/code]</code> — блок кода</li>
+                    <li><code>[code]код[/code]</code> — код</li>
+                    <li><code>[color=red]текст[/color]</code> — цвет текста</li>
+                    <li><code>[color=#ff0000]текст[/color]</code> — цвет через HEX</li>
+                    <li><code>[figure=https://site.ru/image.png]Подпись[/figure]</code> — изображение с подписью</li>
+                    <li><code>[gallery]...[/gallery]</code> — блок изображений</li>
+                    <li><code>[br]</code> — перенос строки</li>
+                    <li><code>[img]https://site.ru/image.png[/img]</code> — изображение по ссылке</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function insertBBCode(openTag, closeTag) {
+        const textarea = document.getElementById("contentEditor");
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const scrollTop = textarea.scrollTop;
+
+        const selectedText = textarea.value.substring(start, end);
+        const replacement = openTag + selectedText + closeTag;
+
+        textarea.value =
+            textarea.value.substring(0, start) +
+            replacement +
+            textarea.value.substring(end);
+
+        textarea.focus({ preventScroll: true });
+
+        textarea.selectionStart = start + openTag.length;
+        textarea.selectionEnd = start + openTag.length + selectedText.length;
+
+        textarea.scrollTop = scrollTop;
+    }   
+
+    function insertText(text) {
+        const textarea = document.getElementById("contentEditor");
+
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const scrollTop = textarea.scrollTop;
+
+        textarea.value =
+            textarea.value.substring(0, start) +
+            text +
+            textarea.value.substring(end);
+
+        textarea.focus({ preventScroll: true });
+
+        textarea.selectionStart = start + text.length;
+        textarea.selectionEnd = start + text.length;
+
+        textarea.scrollTop = scrollTop;
+    }
+</script>
+{% endblock %}

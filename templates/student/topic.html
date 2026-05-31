@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{{ topic.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold">{{ topic.title }}</h2>
+
+    <p class="text-muted">
+        Курс: {{ topic.course.title }}
+    </p>
+
+    <p>
+        {{ topic.description or "Описание темы отсутствует." }}
+    </p>
+</div>
+
+<h4>Учебные материалы</h4>
+
+{% if materials %}
+    {% for material in materials %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>{{ material.title }}</h5>
+
+                <p class="text-muted">
+                    Уровень сложности:
+                    {{ material.difficulty_level or "не указан" }}
+                </p>
+
+                <div class="material-content">
+                    {{ material.content | bbcode }}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="alert alert-info">
+        Для этой темы пока нет учебных материалов.
+    </div>
+{% endif %}
+
+<h4 class="mt-4">Тестирование</h4>
+
+{% if tests %}
+    <div class="list-group">
+        {% for test in tests %}
+            <a href="{{ url_for('student.take_test', test_id=test.id) }}" class="list-group-item list-group-item-action">
+                <strong>{{ test.title }}</strong>
+                <br>
+                <small class="text-muted">
+                    {{ test.description or "Описание теста отсутствует." }}
+                    Проходной балл: {{ test.passing_score }}%.
+                </small>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        Для этой темы пока не создан тест.
+    </div>
+{% endif %}
+
+<a href="{{ url_for('student.course_detail', course_id=topic.course.id) }}" class="btn btn-outline-secondary mt-3">
+    Назад к темам курса
+</a>
+{% endblock %}

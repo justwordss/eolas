@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Тесты темы{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Тесты темы</h2>
+        <p class="text-muted mb-0">{{ topic.title }}</p>
+    </div>
+
+    <a href="{{ url_for('admin.create_test', topic_id=topic.id) }}" class="btn btn-primary">
+        Создать тест
+    </a>
+</div>
+
+{% if tests %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover bg-white">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Проходной балл</th>
+                    <th width="300">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for test in tests %}
+                    <tr>
+                        <td>
+                            <strong>{{ test.title }}</strong>
+                            <br>
+                            <small class="text-muted">
+                                {{ test.description or "Описание отсутствует." }}
+                            </small>
+                        </td>
+                        <td>{{ test.passing_score }}%</td>
+                        <td>
+                            <a href="{{ url_for('admin.questions', test_id=test.id) }}" class="btn btn-sm btn-outline-primary">
+                                Вопросы
+                            </a>
+
+                            <a href="{{ url_for('admin.edit_test', test_id=test.id) }}" class="btn btn-sm btn-outline-secondary">
+                                Изменить
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{{ url_for('admin.delete_test', test_id=test.id) }}"
+                                class="d-inline"
+                                onsubmit="return confirm('Удалить тест вместе с вопросами и результатами прохождения?');"
+                            >
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    Удалить
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        Для этой темы пока не создано тестов.
+    </div>
+{% endif %}
+
+<a href="{{ url_for('admin.topics', course_id=topic.course.id) }}" class="btn btn-outline-secondary">
+    Назад к темам
+</a>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold">{{ course.title }}</h2>
+
+    <p class="text-muted">
+        Уровень сложности: {{ course.difficulty_level or "не указан" }}
+    </p>
+
+    <p>
+        {{ course.description or "Описание курса отсутствует." }}
+    </p>
+</div>
+
+<h4>Темы курса</h4>
+
+{% if topics %}
+    <div class="list-group">
+        {% for topic in topics %}
+            <a href="{{ url_for('student.topic_detail', topic_id=topic.id) }}" class="list-group-item list-group-item-action">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>{{ topic.order_number }}. {{ topic.title }}</strong>
+                        <br>
+                        <small class="text-muted">
+                            {{ topic.description or "Описание темы отсутствует." }}
+                        </small>
+                    </div>
+
+                    <span class="badge bg-secondary align-self-center">
+                        {{ topic.difficulty_level or "Без уровня" }}
+                    </span>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        В этом курсе пока нет тем.
+    </div>
+{% endif %}
+
+<a href="{{ url_for('student.courses') }}" class="btn btn-outline-secondary mt-3">
+    Назад к курсам
+</a>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Управление пользователями{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Управление пользователями</h2>
+        <p class="text-muted mb-0">
+            По умолчанию отображаются 10 последних зарегистрированных пользователей.
+            Остальных пользователей можно найти по точному логину или email.
+        </p>
+    </div>
+
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+        Назад
+    </a>
+</div>
+
+<form method="get" action="{{ url_for('admin.users') }}" class="mb-3">
+    <div class="input-group">
+        <input
+            type="text"
+            name="q"
+            class="form-control"
+            placeholder="Введите точный логин или email"
+            value="{{ search_query }}"
+        >
+
+        <button type="submit" class="btn btn-primary">
+            Найти
+        </button>
+
+        {% if search_query %}
+            <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">
+                Сбросить
+            </a>
+        {% endif %}
+    </div>
+</form>
+
+{% if is_search %}
+    <div class="alert alert-info">
+        Результаты точного поиска по запросу: <strong>{{ search_query }}</strong>.
+    </div>
+{% else %}
+    <div class="alert alert-secondary">
+        Отображаются 10 последних зарегистрированных пользователей.
+    </div>
+{% endif %}
+
+{% if users %}
+    <form method="post" action="{{ url_for('admin.save_user_changes') }}" id="usersForm">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover bg-white align-middle">
+                <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Логин</th>
+                        <th>Email</th>
+                        <th>Текущая роль</th>
+                        <th>Дата регистрации</th>
+                        <th width="220">Новая роль</th>
+                        <th width="160">Удаление</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user in users %}
+                        <tr id="user-row-{{ user.id }}">
+                            <td>
+                                <strong>{{ user.full_name }}</strong>
+
+                                {% if user.id == current_user.id %}
+                                    <span class="badge bg-info ms-1">Вы</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ user.login }}</td>
+
+                            <td>{{ user.email }}</td>
+
+                            <td>
+                                {% if user.role == "admin" %}
+                                    <span class="badge bg-danger">Администратор</span>
+                                {% elif user.role == "teacher" %}
+                                    <span class="badge bg-primary">Преподаватель</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Обучающийся</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ user.created_at.strftime('%d.%m.%Y %H:%M') }}
+                            </td>
+
+                            <td>
+                                <select name="role_{{ user.id }}" class="form-select form-select-sm">
+                                    <option value="student" {% if user.role == "student" %}selected{% endif %}>
+                                        Обучающийся
+                                    </option>
+
+                                    <option value="teacher" {% if user.role == "teacher" %}selected{% endif %}>
+                                        Преподаватель
+                                    </option>
+
+                                    <option value="admin" {% if user.role == "admin" %}selected{% endif %}>
+                                        Администратор
+                                    </option>
+                                </select>
+                            </td>
+
+                            <td>
+                                {% if user.id == current_user.id %}
+                                    <span class="text-muted">Недоступно</span>
+                                {% else %}
+                                    <div class="form-check">
+                                        <input
+                                            class="form-check-input delete-checkbox"
+                                            type="checkbox"
+                                            name="delete_users"
+                                            value="{{ user.id }}"
+                                            id="delete_{{ user.id }}"
+                                            data-row-id="user-row-{{ user.id }}"
+                                        >
+                                        <label class="form-check-label" for="delete_{{ user.id }}">
+                                            Удалить
+                                        </label>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="alert alert-warning mt-3">
+            Пользователи, отмеченные галочкой «Удалить», будут физически удалены из базы данных
+            только после нажатия кнопки «Сохранить изменения».
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted">
+                Измените роли или отметьте пользователей для удаления, затем сохраните изменения.
+            </div>
+
+            <button
+                type="submit"
+                class="btn btn-success"
+                onclick="return confirmSaveChanges();"
+            >
+                Сохранить изменения
+            </button>
+        </div>
+    </form>
+{% else %}
+    <div class="alert alert-warning">
+        Пользователи не найдены.
+    </div>
+{% endif %}
+
+<script>
+    const deleteCheckboxes = document.querySelectorAll(".delete-checkbox");
+
+    deleteCheckboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", function () {
+            const row = document.getElementById(this.dataset.rowId);
+
+            if (this.checked) {
+                row.classList.add("table-danger");
+            } else {
+                row.classList.remove("table-danger");
+            }
+        });
+    });
+
+    function confirmSaveChanges() {
+        const checkedDeleteBoxes = document.querySelectorAll(".delete-checkbox:checked");
+
+        if (checkedDeleteBoxes.length > 0) {
+            return confirm(
+                "Сохранить изменения? Пользователи, отмеченные на удаление, будут удалены без возможности восстановления."
+            );
+        }
+
+        return true;
+    }
+</script>
+{% endblock %}

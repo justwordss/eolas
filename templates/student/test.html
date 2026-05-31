@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ test.title }}{% endblock %}
+
+{% block content %}
+<h2>{{ test.title }}</h2>
+
+<p class="text-muted">
+    Тема: {{ topic.title }}
+</p>
+
+{% if test.description %}
+    <p>{{ test.description }}</p>
+{% endif %}
+
+{% if questions %}
+    <form method="post" class="mt-4">
+        {% for question in questions|sort(attribute='order_number') %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>
+                        {{ question.order_number }}. {{ question.question_text }}
+                    </h5>
+
+                    {% if question.image_filename %}
+                        <div class="my-3">
+                            <img
+                                src="{{ url_for('static', filename='uploads/questions/' ~ question.image_filename) }}"
+                                alt="Изображение к вопросу"
+                                class="img-fluid rounded border"
+                                style="max-height: 300px;"
+                            >
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        {% if question.question_type == "choice" %}
+                            {% for option in question.options %}
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input"
+                                        type="checkbox"
+                                        name="question_{{ question.id }}"
+                                        value="{{ option.id }}"
+                                        id="question_{{ question.id }}_option_{{ option.id }}"
+                                    >
+
+                                    <label
+                                        class="form-check-label"
+                                        for="question_{{ question.id }}_option_{{ option.id }}"
+                                    >
+                                        {{ option.option_text }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        {% elif question.question_type == "text" %}
+                            <input
+                                type="text"
+                                name="question_{{ question.id }}"
+                                class="form-control"
+                                placeholder="Введите ответ"
+                                required
+                            >
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">
+            Завершить тест
+        </button>
+
+        <a href="{{ url_for('student.topic_detail', topic_id=topic.id) }}" class="btn btn-outline-secondary">
+            Назад к теме
+        </a>
+    </form>
+{% else %}
+    <div class="alert alert-warning">
+        В этом тесте пока нет вопросов.
+    </div>
+
+    <a href="{{ url_for('student.topic_detail', topic_id=topic.id) }}" class="btn btn-outline-secondary">
+        Назад к теме
+    </a>
+{% endif %}
+{% endblock %}

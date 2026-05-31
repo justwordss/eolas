@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Материалы темы{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2>Материалы темы</h2>
+        <p class="text-muted mb-0">{{ topic.title }}</p>
+    </div>
+
+    <a href="{{ url_for('admin.create_material', topic_id=topic.id) }}" class="btn btn-primary">
+        Добавить материал
+    </a>
+</div>
+
+{% if materials %}
+    <div class="row">
+        {% for material in materials %}
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5>{{ material.title }}</h5>
+                        <p class="text-muted">
+                            Сложность: {{ material.difficulty_level or "Не указана" }}
+                        </p>
+                        <div class="material-preview">
+                            {{ material.content[:250] | bbcode }}
+                            {% if material.content|length > 250 %}
+                                <span class="text-muted">...</span>
+                            {% endif %}
+                        </div>
+
+                        <a href="{{ url_for('admin.edit_material', material_id=material.id) }}" class="btn btn-sm btn-outline-secondary">
+                            Изменить
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        В этой теме пока нет материалов.
+    </div>
+{% endif %}
+
+<a href="{{ url_for('admin.topics', course_id=topic.course.id) }}" class="btn btn-outline-secondary">
+    Назад к темам
+</a>
+{% endblock %}

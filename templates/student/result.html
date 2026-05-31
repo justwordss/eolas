@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Результат теста{% endblock %}
+
+{% block content %}
+<h2>Результат тестирования</h2>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <h5>{{ result.test.title }}</h5>
+
+        <p class="text-muted">
+            Тема: {{ result.test.topic.title }}
+        </p>
+
+        <table class="table table-bordered mt-3">
+            <tr>
+                <th>Правильных ответов</th>
+                <td>{{ result.correct_answers }} из {{ result.total_questions }}</td>
+            </tr>
+            <tr>
+                <th>Процент выполнения</th>
+                <td>{{ result.score_percent }}%</td>
+            </tr>
+            <tr>
+                <th>Уровень освоения</th>
+                <td>{{ result.mastery_level }}</td>
+            </tr>
+            <tr>
+                <th>Дата прохождения</th>
+                <td>{{ result.completed_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+{% if recommendation %}
+    <div class="alert alert-info mt-4">
+        <h5>Рекомендация системы</h5>
+        <p class="mb-0">
+            {{ recommendation.recommendation_text }}
+        </p>
+    </div>
+
+    {% if recommendation.recommended_test_id %}
+    <a href="{{ url_for('student.take_test', test_id=recommendation.recommended_test_id) }}" class="btn btn-primary">
+        Перейти к следующему тесту
+    </a>
+    {% elif recommendation.recommended_topic_id %}
+        <a href="{{ url_for('student.topic_detail', topic_id=recommendation.recommended_topic_id) }}" class="btn btn-primary">
+            Перейти к рекомендованной теме
+        </a>
+    {% endif %}
+{% endif %}
+
+<a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">
+    В личный кабинет
+</a>
+{% endblock %}

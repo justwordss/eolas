@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="card mb-3 p-3" style="max-width: 32rem;">
+        <div class="card-body">
+            <h5 class="card-title fw-bold">Вход в систему</h5>
+        <form method="post" class="mt-3">
+            <div class="mb-3">
+                <label class="form-label">Логин</label>
+                <input type="text" name="login" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Пароль</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Войти
+            </button>
+        </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
